@@ -1,0 +1,63 @@
+<mat-card class="estate-card">
+  <div class="image-wrap">
+    <img
+      class="hero"
+      [src]="imageUrl"
+      alt="estate image"
+      (error)="onExteriorError($event)"
+    />
+
+    <img
+      class="hero alt"
+      [src]="altImageUrl"
+      alt="estate alternate image"
+      (error)="onInteriorError($event)"
+    />
+
+    <button class="icon-heart" mat-icon-button aria-label="favorite">
+      <mat-icon>favorite_border</mat-icon>
+    </button>
+  </div>
+
+  <div class="card-body">
+    <div class="status-row">
+      <span class="status-dot"></span>
+      <span class="status-text">{{ estate?.propertyType ?? '' }} for sale</span>
+    </div>
+
+    <div class="price-row">
+      <div class="price">
+        {{ formatPrice(estate?.discountedPrice ?? null) }}
+      </div>
+      <div class="delta">
+        ↓
+        {{
+          formatPrice(
+            (estate?.actualPrice ?? 0) - (estate?.discountedPrice ?? 0)
+          )
+        }}
+      </div>
+    </div>
+
+    <div class="features">
+      <div>
+        <strong>{{ estate?.beds ?? '—' }}</strong>
+      </div>
+      <div>
+        <strong>{{ estate?.baths ?? '—' }}</strong>
+      </div>
+      <div>
+        <strong>{{ estate?.area ?? '—' }}</strong> sqft
+      </div>
+    </div>
+
+    <div class="address">
+      <div class="line1">{{ estate?.name ?? '' }}</div>
+      <div class="line2">{{ estate?.city ?? '' }}</div>
+    </div>
+
+    <div class="card-actions">
+      <button mat-stroked-button color="primary">More details</button>
+    </div>
+  </div>
+</mat-card>

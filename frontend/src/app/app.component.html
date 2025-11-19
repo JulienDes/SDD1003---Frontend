@@ -1,0 +1,54 @@
+<div class="app-root" [class.dark-mode]="darkMode">
+  <header class="site-header">
+    <div class="container">
+      <div class="header-left">
+        <img class="logo" src="assets/logo/NYRE_logo.png" alt="Company logo" />
+      </div>
+      <div class="header-right">
+        <button mat-button (click)="signIn()">
+          <mat-icon>account_circle</mat-icon>
+          <span class="btn-text">Sign in</span>
+        </button>
+        <button mat-button (click)="toggleLang()">
+          <mat-icon>language</mat-icon> {{ lang.toUpperCase() }}
+        </button>
+        <button mat-button (click)="toggleDark()">
+          <mat-icon>{{ darkMode ? 'brightness_3' : 'brightness_7' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <app-dashboard></app-dashboard>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-left">
+        <img
+          class="footer-logo"
+          src="assets/logo/NYRE_logo.png"
+          alt="Company logo"
+        />
+        <div class="contact">
+          <div><strong>New York Real Estate</strong></div>
+          <div>245 West 57th Street, New York, NY 10019, USA</div>
+          <div>Email: contact&#64;newyorkrealestate.com</div>
+          <div>Tel: +1 212-555-3478</div>
+        </div>
+      </div>
+      <div class="footer-map">
+        <iframe
+          title="company-map"
+          src="https://www.google.com/maps?q=Brooklyn,+NY&output=embed"
+          width="100%"
+          height="180"
+          style="border: 0"
+          allowfullscreen=""
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  </footer>
+</div>
