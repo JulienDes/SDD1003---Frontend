@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: 100%;
+}
+
+.site-header {
+  background: linear-gradient(90deg, #1976d2, #42a5f5);
+  color: white;
+}
+
+.site-header .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  max-width: 1300px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+.site-header .logo {
+  height: auto;
+  width: 120px;
+}
+
+.header-right button {
+  color: white;
+  margin-left: 0.5rem;
+}
+
+.site-main {
+  padding: 1rem;
+  min-height: calc(100vh - 160px);
+  flex: 1 1 auto;
+  overflow-y: auto;
+  background: var(--page-bg, #f8f9fb);
+  padding-bottom: 80px;
+}
+
+.site-footer {
+  background: #fafafa;
+  border-top: 1px solid #eaeaea;
+}
+
+.site-footer .container {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.footer-left {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.footer-logo {
+  height: 150px;
+  width: auto;
+}
+
+.footer-map {
+  flex: 1;
+  max-width: 480px;
+}

@@ -1,0 +1,85 @@
+.dashboard {
+  padding: 1rem;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dashboard .error {
+  color: red;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pagination {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pages {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.page-btn {
+  min-width: 40px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.page-btn.active {
+  background-color: #1976d2;
+  color: white;
+}
+
+.page-btn:hover {
+  transform: translateY(-1px);
+}
+
+.dots {
+  display: inline-block;
+  padding: 0 6px;
+  color: #666;
+}
+
+.jump-to {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px 0;
+}
+
+.total-homes {
+  font-size: 1.1rem;
+  color: #222;
+}
+
+.total-homes .count {
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.total-homes .label {
+  color: #555;
+  font-size: 0.95rem;
+}

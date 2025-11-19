@@ -1,0 +1,60 @@
+<section class="dashboard">
+  <h2>New York, NY homes for sale & real estate</h2>
+
+  @if (loading) {
+    <div>Loading estates...</div>
+  } @else if (error) {
+    <div class="error">Error: {{ error }}</div>
+  } @else {
+    <div class="dashboard-header">
+      @if (total >= 0) {
+        <div class="total-homes">
+          <span class="count">{{ total | number }}</span>
+          <span class="label">Homes</span>
+        </div>
+      }
+    </div>
+    @if (estates.length > 0) {
+      <div class="grid">
+        @for (e of estates; track e._id) {
+          <app-estate-card [estate]="e"></app-estate-card>
+        }
+      </div>
+    } @else {
+      <div>No estates found.</div>
+    }
+  }
+
+  <!-- Pagination controls -->
+  <div class="pagination" *ngIf="total > pageSize">
+    <button mat-stroked-button (click)="prevPage()" [disabled]="page <= 1">
+      Previous
+    </button>
+
+    <div class="pages" aria-label="Page navigation">
+      @for (p of getPageList(); track p) {
+        @if (p !== '...') {
+          <button
+            mat-stroked-button
+            class="page-btn"
+            [class.active]="p === page"
+            (click)="goToPage(p)"
+            [disabled]="loading"
+          >
+            {{ p }}
+          </button>
+        } @else {
+          <span class="dots">…</span>
+        }
+      }
+    </div>
+
+    <button
+      mat-stroked-button
+      (click)="nextPage()"
+      [disabled]="page >= getTotalPages()"
+    >
+      Next
+    </button>
+  </div>
+</section>
