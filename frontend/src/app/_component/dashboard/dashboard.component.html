@@ -6,6 +6,67 @@
   } @else if (error) {
     <div class="error">Error: {{ error }}</div>
   } @else {
+    <div class="search-row">
+      <mat-form-field class="search-field" appearance="outline">
+        <mat-label>Search address</mat-label>
+        <input
+          matInput
+          placeholder="Entrez une adresse"
+          (keyup)="onKeyup($event)"
+          [matAutocomplete]="auto"
+          [value]="queryValue"
+        />
+
+        <mat-autocomplete
+          #auto="matAutocomplete"
+          (optionSelected)="onOptionSelected($event)"
+        >
+          @for (estate of suggestions; track estate) {
+            <mat-option [value]="estate.address" class="autocomplete-option">
+              <div class="option-container">
+                <div class="option-left">
+                  <mat-icon class="option-icon">homes</mat-icon>
+                </div>
+
+                <div class="option-main">
+                  <div class="option-title">{{ estate.address }}</div>
+                  <div class="option-sub">{{ estate.state }}</div>
+                </div>
+
+                <div class="option-right">
+                  <div class="option-price">
+                    {{
+                      estate.discountedPrice
+                        | currency: 'USD' : 'symbol' : '1.0-0'
+                    }}
+                  </div>
+                </div>
+              </div>
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="search-button"
+        (click)="searchByAddress()"
+      >
+        Recherch
+      </button>
+
+      <button
+        mat-raised-button
+        class="search-button"
+        (click)="resetDashboard()"
+      >
+        Reset filter
+      </button>
+    </div>
+
+    <br />
+
     <div class="dashboard-header">
       @if (total >= 0) {
         <div class="total-homes">

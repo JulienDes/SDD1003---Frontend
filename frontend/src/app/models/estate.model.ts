@@ -1,61 +1,62 @@
 export interface Estate {
   _id?: string | null
-  name?: string | null
-  city?: string | null
-  neighbourhood?: string | null
-  yearBuilt?: string | null
-  beds?: string | null
-  baths?: string | null
-  ac?: string | null
-  area?: number | null
-  actualPrice?: number | null
+  type?: string | null
+  beds?: number | null
+  bath?: number | null
+  propertySqft?: number | null
+  address?: string | null
+  state?: string | null
   discountedPrice?: number | null
+  actualPrice?: number | null
   urlExterior?: string | null
   urlInterior?: string | null
-  propertyType?: PropertyType | null
 }
-
-// Property types
-export type PropertyType =
-  | 'Studio'
-  | 'Condo / Apartment'
-  | 'Loft'
-  | 'Townhouse / Row House'
-  | 'Single-Family Home'
-  | 'Luxury Home'
 
 // Mapper: convert backend document (as returned by API / Mongo) to frontend Estate
 export function fromBackendDocument(doc: any): Estate {
   if (!doc) return {}
+  const toNum = (val: any): number | null => {
+    if (typeof val === 'number') return val
+    if (typeof val === 'string') {
+      const match = val.replace(/,/g, '').match(/\d+/)
+      return match ? Number(match[0]) : null
+    }
+    if (typeof val === 'boolean') return null
+    return val ? Number(val) ?? null : null
+  }
+
   return {
     _id: doc._id ?? null,
-    name: doc.Name ?? null,
-    city: doc.City ?? null,
-    neighbourhood: doc.Neighbourhood ?? null,
-    yearBuilt: doc['Year Built'] ?? null,
-    beds: doc.Beds ?? null,
-    baths: doc.Baths ?? null,
-    ac: doc['A/C'] ?? null,
-    area:
-      typeof doc.area === 'number'
-        ? doc.area
-        : doc.area
-          ? Number(doc.area)
-          : null,
-    actualPrice:
-      typeof doc.actual_price === 'number'
-        ? doc.actual_price
-        : doc.actual_price
-          ? Number(doc.actual_price)
-          : null,
-    discountedPrice:
-      typeof doc.discounted_price === 'number'
-        ? doc.discounted_price
-        : doc.discounted_price
-          ? Number(doc.discounted_price)
-          : null,
+    type: doc.TYPE ?? doc.type ?? null,
+    beds: toNum(doc.BEDS),
+    bath: toNum(doc.BATH),
+    propertySqft: toNum(doc.PROPERTYSQFT),
+    address: doc.ADDRESS ?? null,
+    state: doc.STATE ?? null,
+    actualPrice: toNum(doc.actual_price),
+    discountedPrice: toNum(doc.discounted_price),
     urlExterior: doc.url_exterior ?? null,
     urlInterior: doc.url_interior ?? null,
-    propertyType: doc.property_type ?? null,
+  }
+}
+
+// Mapper: convert frontend Estate to backend-shaped object (ready to send to API)
+export function toBackendDocument(e: Estate): any {
+  return {
+    ...(e._id ? { _id: e._id } : {}),
+    ...(e.type ? { TYPE: e.type } : {}),
+    ...(typeof e.beds === 'number' ? { BEDS: e.beds } : {}),
+    ...(typeof e.bath === 'number' ? { BATH: e.bath } : {}),
+    ...(typeof e.propertySqft === 'number'
+      ? { PROPERTYSQFT: e.propertySqft }
+      : {}),
+    ...(e.address ? { ADDRESS: e.address } : {}),
+    ...(e.state ? { STATE: e.state } : {}),
+    ...(typeof e.actualPrice === 'number' ? { actual_price: e.actualPrice } : {}),
+    ...(typeof e.discountedPrice === 'number'
+      ? { discounted_price: e.discountedPrice }
+      : {}),
+    ...(e.urlExterior ? { url_exterior: e.urlExterior } : {}),
+    ...(e.urlInterior ? { url_interior: e.urlInterior } : {}),
   }
 }

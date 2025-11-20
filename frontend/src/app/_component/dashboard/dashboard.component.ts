@@ -5,11 +5,29 @@ import { EstateCardComponent } from '../estate-card/estate-card.component'
 import { ApiCallsService } from '../../api-call/api-calls.service'
 import { MatButtonModule } from '@angular/material/button'
 import { finalize, map } from 'rxjs'
+import { ReactiveFormsModule } from '@angular/forms'
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatIconModule } from '@angular/material/icon'
+import { MatInputModule } from '@angular/material/input'
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, EstateCardComponent, MatButtonModule],
+  imports: [
+    CommonModule,
+    EstateCardComponent,
+    MatButtonModule,
+    MatAutocompleteModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatFormFieldModule,
+    MatIconModule,
+  ],
+
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css'],
 })
@@ -21,11 +39,86 @@ export class DashboardComponent implements OnInit {
   page = 1 // Current page index
   total = 0 // Total number of estates available on the backend (for pagination)
 
-  constructor(private api: ApiCallsService) {}
+  suggestions: Estate[] = [] // Current autocomplete suggestions shown under the search field
+  queryValue = '' // Current raw search query typed by the user
 
-  // When the component is initialized, immediately load the first page of results
+  constructor(private backend_api: ApiCallsService) {}
+
   ngOnInit(): void {
+    // When the component is initialized, immediately load the first page of results
     this.loadEstatesPage(this.page)
+    // Initialize autocomplete with an empty query.
+    this.autocomplete('')
+  }
+
+  // Search estates by address
+  searchByAddress() {
+    // Do nothing when the query is empty
+    if (!this.queryValue) return
+
+    this.loading = true // Inform the UI that a search is running
+
+    this.backend_api
+      .searchEstatesByAddress(this.queryValue, this.pageSize, 0)
+      .subscribe({
+        next: ({ items, total }) => {
+          // Keep track of how many search results exist server-side
+          this.total = total
+
+          // normalize backend docs into Estate models
+          this.estates = Array.isArray(items)
+            ? items.map(fromBackendDocument)
+            : []
+
+          // Reset pagination to the first page of search results
+          this.page = 1
+          this.loading = false
+        },
+
+        error: (err) => {
+          // Preserve a human-readable error to display in the UI
+          this.error = err?.message ?? 'Search failed'
+          this.loading = false
+        },
+      })
+  }
+
+  // Refresh the autocomplete suggestion list
+  autocomplete(query: string): void {
+    // This helper is kept callable from multiple places to avoid duplicating logic
+    this.backend_api.autocompleteEstates(query).subscribe({
+      next: (results) => {
+        // Safely convert backend results into Estate models for consistent use in the UI
+        this.suggestions = Array.isArray(results.results)
+          ? results.results.map(fromBackendDocument)
+          : []
+      },
+      // On error, clear suggestions to avoid showing stale data
+      error: () => (this.suggestions = []),
+    })
+  }
+
+  // When the user picks an option from the autocomplete dropdown,
+  // sync the selected value into the query input model.
+  onOptionSelected(event: MatAutocompleteSelectedEvent) {
+    const value = event.option.value ?? event.option.viewValue
+    this.queryValue = typeof value === 'string' ? value : ''
+  }
+
+  // When the user types in the search field, update the query model and refresh suggestions.
+  onKeyup(event: KeyboardEvent): void {
+    const target = event.target as HTMLInputElement | null
+    if (!target) return
+    this.queryValue = target.value
+    this.autocomplete(target.value)
+  }
+
+  // Reset the dashboard to its initial state, clearing search and reloading first page
+  resetDashboard(): void {
+    this.queryValue = ''
+    this.suggestions = []
+    this.loadEstatesPage(1)
+    this.autocomplete('')
   }
 
   // Fetches a specific page of estates and updates the UI state accordingly
@@ -37,7 +130,7 @@ export class DashboardComponent implements OnInit {
     // Calculate how many items to skip so the backend returns the correct page
     const skip = (page - 1) * this.pageSize
 
-    this.api
+    this.backend_api
       // Request a slice of estates from the backend based on pageSize and skip
       .getNYEstates(this.pageSize, skip) // Observable<{ items; total }>
       .pipe(
