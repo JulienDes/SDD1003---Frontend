@@ -22,7 +22,7 @@ export function fromBackendDocument(doc: any): Estate {
       return match ? Number(match[0]) : null
     }
     if (typeof val === 'boolean') return null
-    return val ? Number(val) ?? null : null
+    return val ? (Number(val) ?? null) : null
   }
 
   return {
@@ -52,7 +52,9 @@ export function toBackendDocument(e: Estate): any {
       : {}),
     ...(e.address ? { ADDRESS: e.address } : {}),
     ...(e.state ? { STATE: e.state } : {}),
-    ...(typeof e.actualPrice === 'number' ? { actual_price: e.actualPrice } : {}),
+    ...(typeof e.actualPrice === 'number'
+      ? { actual_price: e.actualPrice }
+      : {}),
     ...(typeof e.discountedPrice === 'number'
       ? { discounted_price: e.discountedPrice }
       : {}),

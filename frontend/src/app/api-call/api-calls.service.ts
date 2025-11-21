@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core'
 import { HttpClient, HttpParams } from '@angular/common/http'
 import { catchError, map, Observable, retry, timer } from 'rxjs'
+import { Estate, toBackendDocument } from '../models/estate.model'
 
 @Injectable({
   providedIn: 'root',
@@ -61,15 +62,9 @@ export class ApiCallsService {
   // Search estates by address (or name field) via the `/estates/search` endpoint. Returns paginated-like response { items, total }
   searchEstatesByAddress(
     address: string,
-    limit?: number,
-    skip?: number,
   ): Observable<{ items: any[]; total: number }> {
     // Always send the user’s input as the search term for the backend to interpret
-    let params = new HttpParams().set('name', address)
-
-    // Only add pagination params when the caller explicitly provides them
-    if (typeof limit === 'number') params = params.set('limit', String(limit))
-    if (typeof skip === 'number') params = params.set('skip', String(skip))
+    let params = new HttpParams().set('address', address)
 
     return this.http
       .get<{ items: any[]; total: number }>(`${this.apiUsed}/estates/search`, {
@@ -134,5 +129,63 @@ export class ApiCallsService {
           }),
         )
     )
+  }
+
+  // Fetch a single estate by its id from `/estates/{id}`
+  getEstateById(estateId: string): Observable<any> {
+    return (
+      this.http
+        // Request
+        .get<{ item: any }>(
+          `${this.apiUsed}/estates/${encodeURIComponent(estateId)}`,
+          // Ask the server explicitly for JSON
+          {
+            headers: { Accept: 'application/json' },
+          },
+        )
+        .pipe(
+          // Automatically retry transient failures so callers don't have to handle flaky network/API
+          retry({
+            count: 3,
+            // Use exponential backoff to avoid hammering the API when it's under stress
+            delay: (_, retryCount) => timer(Math.pow(2, retryCount) * 1000),
+          }),
+
+          // Normalize response to return the estate item or null if missing
+          map((data) => (data?.item ? data.item : null)),
+
+          // Convert HTTP errors to thrown errors so callers can handle them
+          catchError(() => {
+            throw new Error('Failed to fetch estate by id from API.')
+          }),
+        )
+    )
+  }
+
+  // Update an existing estate by its id via the `/estates/{id}` endpoint
+  updateEstate(estateId: string, estate: Estate): Observable<any> {
+    const payload = toBackendDocument(estate)
+
+    return this.http
+      .put<{ item: any }>(
+        `${this.apiUsed}/estates/${encodeURIComponent(estateId)}`,
+        payload,
+        {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+        },
+      )
+      .pipe(
+        retry({
+          count: 3,
+          delay: (_, retryCount) => timer(Math.pow(2, retryCount) * 1000),
+        }),
+        map((data) => (data?.item ? data.item : null)),
+        catchError(() => {
+          throw new Error('Failed to update estate via API.')
+        }),
+      )
   }
 }

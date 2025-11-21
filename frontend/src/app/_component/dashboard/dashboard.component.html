@@ -53,7 +53,7 @@
         class="search-button"
         (click)="searchByAddress()"
       >
-        Recherch
+        Search
       </button>
 
       <button
@@ -62,6 +62,15 @@
         (click)="resetDashboard()"
       >
         Reset filter
+      </button>
+
+      <button
+        mat-stroked-button
+        color="primary"
+        [routerLink]="['/estate/add']"
+        type="button"
+      >
+        Add Estate
       </button>
     </div>
 

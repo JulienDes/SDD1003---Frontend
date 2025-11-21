@@ -1,0 +1,229 @@
+.estate-view {
+  padding: 24px 16px 32px;
+  background: radial-gradient(
+    circle at 10% 20%,
+    #f3f7ff 0,
+    #f8fafc 60%,
+    #ffffff 100%
+  );
+}
+
+.is-loading {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  width: 1200px;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.profile-card {
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  overflow: hidden;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.media-column {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.image-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(120deg, #dbeafe, #eef2ff);
+}
+
+.image-wrap.primary,
+.image-wrap.secondary {
+  flex: 1 1 calc(50% - 6px);
+}
+
+.image-wrap .hero {
+  height: 230px;
+}
+
+.hero {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.image-wrap:hover .hero {
+  transform: scale(1.02);
+}
+
+.pill.chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.content-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 6px 12px 4px;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.price .label {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.price .value {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 12px;
+  font-weight: 600;
+  border: 1px solid #fde68a;
+}
+
+.delta.positive {
+  background: #ecfdf3;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #4338ca;
+  width: fit-content;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.15);
+}
+
+.status-text {
+  font-weight: 600;
+}
+
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #f3f4f6;
+  border-radius: 999px;
+  color: #111827;
+  font-weight: 600;
+  border: 1px solid #e5e7eb;
+}
+
+.address {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  line-height: 1.4;
+}
+
+.address .line1 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.address .line2 {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.edit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  padding: 8px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.half-width {
+  grid-column: span 2;
+}
+.manage-estate-header {
+  display: flex;
+  align-items: center;
+}

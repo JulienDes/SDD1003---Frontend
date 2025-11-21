@@ -13,6 +13,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatIconModule } from '@angular/material/icon'
 import { MatInputModule } from '@angular/material/input'
+import { RouterModule } from '@angular/router'
 
 @Component({
   selector: 'app-dashboard',
@@ -26,6 +27,7 @@ import { MatInputModule } from '@angular/material/input'
     MatInputModule,
     MatFormFieldModule,
     MatIconModule,
+    RouterModule,
   ],
 
   templateUrl: './dashboard.component.html',
@@ -58,29 +60,27 @@ export class DashboardComponent implements OnInit {
 
     this.loading = true // Inform the UI that a search is running
 
-    this.backend_api
-      .searchEstatesByAddress(this.queryValue, this.pageSize, 0)
-      .subscribe({
-        next: ({ items, total }) => {
-          // Keep track of how many search results exist server-side
-          this.total = total
+    this.backend_api.searchEstatesByAddress(this.queryValue).subscribe({
+      next: ({ items, total }) => {
+        // Keep track of how many search results exist server-side
+        this.total = total
 
-          // normalize backend docs into Estate models
-          this.estates = Array.isArray(items)
-            ? items.map(fromBackendDocument)
-            : []
+        // normalize backend docs into Estate models
+        this.estates = Array.isArray(items)
+          ? items.map(fromBackendDocument)
+          : []
 
-          // Reset pagination to the first page of search results
-          this.page = 1
-          this.loading = false
-        },
+        // Reset pagination to the first page of search results
+        this.page = 1
+        this.loading = false
+      },
 
-        error: (err) => {
-          // Preserve a human-readable error to display in the UI
-          this.error = err?.message ?? 'Search failed'
-          this.loading = false
-        },
-      })
+      error: (err) => {
+        // Preserve a human-readable error to display in the UI
+        this.error = err?.message ?? 'Search failed'
+        this.loading = false
+      },
+    })
   }
 
   // Refresh the autocomplete suggestion list
