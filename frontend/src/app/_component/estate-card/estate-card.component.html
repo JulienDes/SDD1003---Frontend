@@ -22,7 +22,7 @@
   <div class="card-body">
     <div class="status-row">
       <span class="status-dot"></span>
-      <span class="status-text">{{ estate?.propertyType ?? '' }} for sale</span>
+      <span class="status-text">{{ estate?.type ?? 'For sale' }}</span>
     </div>
 
     <div class="price-row">
@@ -41,23 +41,31 @@
 
     <div class="features">
       <div>
-        <strong>{{ estate?.beds ?? '—' }}</strong>
+        <strong>{{ estate?.beds | bedDescription }}</strong>
       </div>
       <div>
-        <strong>{{ estate?.baths ?? '—' }}</strong>
+        <strong>{{ estate?.bath | bathDescription }}</strong>
       </div>
       <div>
-        <strong>{{ estate?.area ?? '—' }}</strong> sqft
+        <strong>{{ estate?.propertySqft | sqftRounded }}</strong> sqft
       </div>
     </div>
 
     <div class="address">
-      <div class="line1">{{ estate?.name ?? '' }}</div>
-      <div class="line2">{{ estate?.city ?? '' }}</div>
+      <div class="line1">{{ estate?.address ?? '' }}</div>
+      <div class="line2">{{ estate?.state ?? '' }}</div>
     </div>
 
     <div class="card-actions">
-      <button mat-stroked-button color="primary">More details</button>
+      <button
+        mat-stroked-button
+        color="primary"
+        [routerLink]="['/estate', estate?._id]"
+        [disabled]="!estate?._id"
+        type="button"
+      >
+        More details
+      </button>
     </div>
   </div>
 </mat-card>

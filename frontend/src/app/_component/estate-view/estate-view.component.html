@@ -1,0 +1,297 @@
+<section class="estate-view">
+  <!-- arrow_back -->
+  <div class="manage-estate-header">
+    <button
+      mat-icon-button
+      color="primary"
+      routerLink="/home"
+      aria-label="Return to home"
+    >
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <p class="eyebrow">Property Sheet</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="is-loading">
+      <mat-spinner></mat-spinner>
+    </div>
+  } @else {
+    <div class="action-bar">
+      <div>
+        <h2 class="title">{{ estate?.address ?? 'Property' }}</h2>
+      </div>
+      <div class="action-buttons">
+        <button
+          mat-stroked-button
+          color="primary"
+          aria-label="Edit estate"
+          matTooltip="Edit estate"
+          (click)="isEditing() ? cancelEdit() : editEstate()"
+        >
+          <mat-icon>{{ isEditing() ? 'close' : 'edit' }}</mat-icon>
+          {{ isEditing() ? 'Cancel' : 'Edit' }}
+        </button>
+        @if (isEditing()) {
+          <button mat-flat-button class="btn-red" (click)="deleteEstate()">
+            <mat-icon>delete</mat-icon>Delete
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            [disabled]="!estateForm.valid"
+            (click)="saveEstate()"
+          >
+            <mat-icon>check</mat-icon>Save
+          </button>
+        }
+      </div>
+    </div>
+
+    <mat-card class="estate-card">
+      <form #estateForm="ngForm">
+        @if (!isEditing()) {
+          <div class="card-grid">
+            <div class="media-column">
+              <div class="image-wrap primary">
+                <span class="pill chip">{{ 'Outdoor View' }}</span>
+                <img
+                  class="hero"
+                  [src]="imageUrl"
+                  alt="estate image"
+                  (error)="onExteriorError($event)"
+                />
+              </div>
+              <div class="image-wrap secondary">
+                <span class="pill chip">{{ 'Interior View' }}</span>
+                <img
+                  class="hero"
+                  [src]="altImageUrl"
+                  alt="estate alternate image"
+                  (error)="onInteriorError($event)"
+                />
+              </div>
+            </div>
+
+            <div class="content-column">
+              <div class="price-row">
+                <div class="price">
+                  <span class="label">Current Price</span>
+                  <div class="value">
+                    {{ formatPrice(estate?.discountedPrice ?? null) }}
+                  </div>
+                </div>
+                <div
+                  class="delta"
+                  [class.positive]="
+                    (estate?.actualPrice ?? 0) >= (estate?.discountedPrice ?? 0)
+                  "
+                >
+                  <mat-icon>money_off</mat-icon>
+                  <span>
+                    {{
+                      formatPrice(
+                        (estate?.actualPrice ?? 0) -
+                          (estate?.discountedPrice ?? 0)
+                      )
+                    }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="status-row">
+                <span class="status-dot"></span>
+                <span class="status-text">{{
+                  estate?.type ?? 'Available'
+                }}</span>
+              </div>
+
+              <div class="features">
+                <span class="pill">
+                  {{ estate?.beds | bedDescription }}
+                </span>
+                <span class="pill">
+                  {{ estate?.bath | bathDescription }}
+                </span>
+                <span class="pill">
+                  {{ estate?.propertySqft | sqftRounded }} sqft
+                </span>
+              </div>
+
+              <div class="address">
+                <div class="line1">{{ estate?.address ?? '' }}</div>
+                <div class="line2">{{ estate?.state ?? '' }}</div>
+              </div>
+              <div class="estate-description">
+                <h3 class="desc-title">Property Description</h3>
+                <p class="desc-text">
+                  {{
+                    estate?.description ??
+                      'No description available for this property.'
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="edit-fields">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Exterior image URL</mat-label>
+              <input
+                matInput
+                name="urlExterior"
+                [(ngModel)]="estateToEdit.urlExterior"
+                #extCtrl="ngModel"
+                required
+              />
+              @if (extCtrl.invalid && extCtrl.touched) {
+                <mat-error>Invalid URL</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Interior image URL</mat-label>
+              <input
+                matInput
+                name="urlInterior"
+                [(ngModel)]="estateToEdit.urlInterior"
+                #intCtrl="ngModel"
+                required
+              />
+              @if (intCtrl.invalid && intCtrl.touched) {
+                <mat-error>Invalid URL</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Address</mat-label>
+              <input
+                matInput
+                name="address"
+                [(ngModel)]="estateToEdit.address"
+                #addressCtrl="ngModel"
+                required
+              />
+              @if (addressCtrl.invalid && addressCtrl.touched) {
+                <mat-error>Invalid address</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Type</mat-label>
+              <mat-select
+                name="type"
+                [(ngModel)]="estateToEdit.type"
+                #typeCtrl="ngModel"
+                required
+              >
+                <mat-option value="Condo for sale">Condo for sale</mat-option>
+                <mat-option value="Co-op for sale">Co-op for sale</mat-option>
+                <mat-option value="Townhouse for sale"
+                  >Townhouse for sale</mat-option
+                >
+                <mat-option value="Multi-family home for sale"
+                  >Multi-family home for sale</mat-option
+                >
+                <mat-option value="Triplex">Triplex</mat-option>
+                <mat-option value="Land for sale">Land for sale</mat-option>
+                <mat-option value="House for sale">House for sale</mat-option>
+                <mat-option value="Foreclosure">Foreclosure</mat-option>
+                <mat-option value="Contingent">Contingent</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>State / Region</mat-label>
+              <input
+                matInput
+                name="state"
+                [(ngModel)]="estateToEdit.state"
+                #stateCtrl="ngModel"
+                required
+              />
+              @if (stateCtrl.invalid && stateCtrl.touched) {
+                <mat-error>Invalid entry</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Bedrooms</mat-label>
+              <input
+                matInput
+                type="number"
+                name="beds"
+                [(ngModel)]="estateToEdit.beds"
+                #bedsCtrl="ngModel"
+                required
+              />
+              @if (bedsCtrl.invalid && bedsCtrl.touched) {
+                <mat-error>Invalid number of bedrooms</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Bathrooms</mat-label>
+              <input
+                matInput
+                type="number"
+                name="bath"
+                [(ngModel)]="estateToEdit.bath"
+                #bathCtrl="ngModel"
+                required
+              />
+              @if (bathCtrl.invalid && bathCtrl.touched) {
+                <mat-error>Invalid number of bathrooms</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Square footage (sqft)</mat-label>
+              <input
+                matInput
+                type="number"
+                name="propertySqft"
+                [(ngModel)]="estateToEdit.propertySqft"
+                #sqftCtrl="ngModel"
+                required
+              />
+              @if (sqftCtrl.invalid && sqftCtrl.touched) {
+                <mat-error>Invalid square footage</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Discounted price</mat-label>
+              <input
+                matInput
+                type="number"
+                name="discountedPrice"
+                [(ngModel)]="estateToEdit.discountedPrice"
+                #discountedCtrl="ngModel"
+                required
+              />
+              @if (discountedCtrl.invalid && discountedCtrl.touched) {
+                <mat-error>Invalid discounted price</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Actual price</mat-label>
+              <input
+                matInput
+                type="number"
+                name="actualPrice"
+                [(ngModel)]="estateToEdit.actualPrice"
+                #actualCtrl="ngModel"
+                required
+              />
+              @if (actualCtrl.invalid && actualCtrl.touched) {
+                <mat-error>Invalid actual price</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        }
+      </form>
+    </mat-card>
+  }
+</section>
