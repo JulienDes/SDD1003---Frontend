@@ -38,17 +38,25 @@ import { Router, RouterLink } from '@angular/router'
   styleUrls: ['./estate-view.component.css'],
 })
 export class EstateViewComponent implements OnInit {
+  // Tracks whether the estate data is currently being fetched or an operation is in progress
   isLoading = signal(false)
+
+  // Indicates whether the component is in "edit mode" (form) or "view mode"
   isEditing = signal(false)
 
+  // Router is injected to allow redirection after destructive actions like delete
   router = inject(Router)
 
+  // Holds any user-facing error message to display in the UI
   error: string | null = null
 
+  // Identifier of the estate provided by the parent component; mandatory to load the correct record
   @Input({ required: true }) estateId!: string
 
+  // Currently displayed estate data in read-only mode
   estate: Estate | null = null
 
+  // Editable copy of the estate used as a buffer so unsaved changes do not affect the original model
   estateToEdit: Estate = {
     _id: '',
     address: '',
@@ -66,44 +74,51 @@ export class EstateViewComponent implements OnInit {
   constructor(private apiService: ApiCallsService) {}
 
   ngOnInit(): void {
+    // When the component is initialized, load the estate details from the backend
     this.isLoading.set(true)
     this.apiService.getEstateById(this.estateId).subscribe({
       next: (data) => {
+        // Normalize backend payload into the front-end Estate model before binding to the UI
         this.estate = fromBackendDocument(data)
         this.isLoading.set(false)
       },
       error: (err) => {
+        // Show a simple error message if loading fails
         this.error = 'Failed to load estate data.'
         this.isLoading.set(false)
       },
     })
   }
 
-  editEstate(): void {
-    if (!this.estate || this.isEditing()) {
-      return
-    }
-    this.estateToEdit = { ...(this.estate as Estate) }
-    this.isEditing.set(true)
-  }
-
-  cancelEdit(): void {
-    this.isEditing.set(false)
-    this.estateToEdit = { ...(this.estate as Estate) }
-  }
-
   saveEstate(): void {
+    // If for any reason there is no editable estate, do not attempt to save
     if (!this.estateToEdit) {
       return
     }
 
+    // Persist the edited estate to the backend; on success, sync view model and exit edit mode
     this.apiService.updateEstate(this.estateId, this.estateToEdit).subscribe({
       next: (data) => {
         this.estate = fromBackendDocument(data)
         this.isEditing.set(false)
       },
       error: (err) => {
+        // Show a simple error message if update fails
         this.error = 'Failed to update estate data.'
+      },
+    })
+  }
+
+  deleteEstate(): void {
+    // Trigger deletion on the backend; on success, redirect user away from now-invalid detail page
+    this.apiService.deleteEstate(this.estateId).subscribe({
+      next: () => {
+        // After successful deletion, navigate back to a safe landing page
+        this.router.navigate(['/dashboard'])
+      },
+      error: (err) => {
+        // Show a simple error message if deletion fails
+        this.error = 'Failed to delete estate.'
       },
     })
   }
@@ -116,6 +131,23 @@ export class EstateViewComponent implements OnInit {
       currency: 'USD',
       maximumFractionDigits: 0,
     })
+  }
+
+  editEstate(): void {
+    // Prevent entering edit mode if there is no estate loaded or editing is already in progress
+    if (!this.estate || this.isEditing()) {
+      return
+    }
+
+    // Create an editable snapshot of the current estate so changes can be discarded if needed
+    this.estateToEdit = { ...(this.estate as Estate) }
+    this.isEditing.set(true)
+  }
+
+  cancelEdit(): void {
+    // Exit edit mode and reset the editable copy back to the last saved values
+    this.isEditing.set(false)
+    this.estateToEdit = { ...(this.estate as Estate) }
   }
 
   // Default exterior image if none is provided or if the provided one fails to load

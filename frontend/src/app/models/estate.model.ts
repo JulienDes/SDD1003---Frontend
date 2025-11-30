@@ -10,6 +10,7 @@ export interface Estate {
   actualPrice?: number | null
   urlExterior?: string | null
   urlInterior?: string | null
+  description?: string | null
 }
 
 // Mapper: convert backend document (as returned by API / Mongo) to frontend Estate
@@ -37,6 +38,7 @@ export function fromBackendDocument(doc: any): Estate {
     discountedPrice: toNum(doc.discounted_price),
     urlExterior: doc.url_exterior ?? null,
     urlInterior: doc.url_interior ?? null,
+    description: doc.description ?? doc.DESCRIPTION ?? null,
   }
 }
 
@@ -60,5 +62,6 @@ export function toBackendDocument(e: Estate): any {
       : {}),
     ...(e.urlExterior ? { url_exterior: e.urlExterior } : {}),
     ...(e.urlInterior ? { url_interior: e.urlInterior } : {}),
+    ...(e.description ? { description: e.description } : {}),
   }
 }

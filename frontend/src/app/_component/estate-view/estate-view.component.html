@@ -33,6 +33,9 @@
           {{ isEditing() ? 'Cancel' : 'Edit' }}
         </button>
         @if (isEditing()) {
+          <button mat-flat-button class="btn-red" (click)="deleteEstate()">
+            <mat-icon>delete</mat-icon>Delete
+          </button>
           <button
             mat-flat-button
             color="primary"
@@ -119,6 +122,15 @@
                 <div class="line1">{{ estate?.address ?? '' }}</div>
                 <div class="line2">{{ estate?.state ?? '' }}</div>
               </div>
+              <div class="estate-description">
+                <h3 class="desc-title">Property Description</h3>
+                <p class="desc-text">
+                  {{
+                    estate?.description ??
+                      'No description available for this property.'
+                  }}
+                </p>
+              </div>
             </div>
           </div>
         } @else {
@@ -130,6 +142,7 @@
                 name="urlExterior"
                 [(ngModel)]="estateToEdit.urlExterior"
                 #extCtrl="ngModel"
+                required
               />
               @if (extCtrl.invalid && extCtrl.touched) {
                 <mat-error>Invalid URL</mat-error>
@@ -143,6 +156,7 @@
                 name="urlInterior"
                 [(ngModel)]="estateToEdit.urlInterior"
                 #intCtrl="ngModel"
+                required
               />
               @if (intCtrl.invalid && intCtrl.touched) {
                 <mat-error>Invalid URL</mat-error>
@@ -156,6 +170,7 @@
                 name="address"
                 [(ngModel)]="estateToEdit.address"
                 #addressCtrl="ngModel"
+                required
               />
               @if (addressCtrl.invalid && addressCtrl.touched) {
                 <mat-error>Invalid address</mat-error>
@@ -167,8 +182,8 @@
               <mat-select
                 name="type"
                 [(ngModel)]="estateToEdit.type"
-                required
                 #typeCtrl="ngModel"
+                required
               >
                 <mat-option value="Condo for sale">Condo for sale</mat-option>
                 <mat-option value="Co-op for sale">Co-op for sale</mat-option>
@@ -193,6 +208,7 @@
                 name="state"
                 [(ngModel)]="estateToEdit.state"
                 #stateCtrl="ngModel"
+                required
               />
               @if (stateCtrl.invalid && stateCtrl.touched) {
                 <mat-error>Invalid entry</mat-error>
@@ -207,6 +223,7 @@
                 name="beds"
                 [(ngModel)]="estateToEdit.beds"
                 #bedsCtrl="ngModel"
+                required
               />
               @if (bedsCtrl.invalid && bedsCtrl.touched) {
                 <mat-error>Invalid number of bedrooms</mat-error>
@@ -221,6 +238,7 @@
                 name="bath"
                 [(ngModel)]="estateToEdit.bath"
                 #bathCtrl="ngModel"
+                required
               />
               @if (bathCtrl.invalid && bathCtrl.touched) {
                 <mat-error>Invalid number of bathrooms</mat-error>
@@ -235,6 +253,7 @@
                 name="propertySqft"
                 [(ngModel)]="estateToEdit.propertySqft"
                 #sqftCtrl="ngModel"
+                required
               />
               @if (sqftCtrl.invalid && sqftCtrl.touched) {
                 <mat-error>Invalid square footage</mat-error>
@@ -249,6 +268,7 @@
                 name="discountedPrice"
                 [(ngModel)]="estateToEdit.discountedPrice"
                 #discountedCtrl="ngModel"
+                required
               />
               @if (discountedCtrl.invalid && discountedCtrl.touched) {
                 <mat-error>Invalid discounted price</mat-error>
@@ -263,6 +283,7 @@
                 name="actualPrice"
                 [(ngModel)]="estateToEdit.actualPrice"
                 #actualCtrl="ngModel"
+                required
               />
               @if (actualCtrl.invalid && actualCtrl.touched) {
                 <mat-error>Invalid actual price</mat-error>

@@ -6,73 +6,90 @@
   } @else if (error) {
     <div class="error">Error: {{ error }}</div>
   } @else {
-    <div class="search-row">
-      <mat-form-field class="search-field" appearance="outline">
-        <mat-label>Search address</mat-label>
-        <input
-          matInput
-          placeholder="Entrez une adresse"
-          (keyup)="onKeyup($event)"
-          [matAutocomplete]="auto"
-          [value]="queryValue"
-        />
+    <mat-accordion>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Normal Search </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="search-row">
+          <mat-form-field class="search-field" appearance="outline">
+            <mat-label>Search address</mat-label>
+            <input
+              matInput
+              placeholder="Search an address"
+              (keyup)="onKeyup($event)"
+              [matAutocomplete]="auto"
+              [value]="queryValue"
+            />
 
-        <mat-autocomplete
-          #auto="matAutocomplete"
-          (optionSelected)="onOptionSelected($event)"
-        >
-          @for (estate of suggestions; track estate) {
-            <mat-option [value]="estate.address" class="autocomplete-option">
-              <div class="option-container">
-                <div class="option-left">
-                  <mat-icon class="option-icon">homes</mat-icon>
-                </div>
+            <mat-autocomplete
+              #auto="matAutocomplete"
+              (optionSelected)="onOptionSelected($event)"
+            >
+              @for (estate of estates_suggestions; track estate) {
+                <mat-option
+                  [value]="estate.address"
+                  class="autocomplete-option"
+                >
+                  <div class="option-container">
+                    <div class="option-left">
+                      <mat-icon class="option-icon">homes</mat-icon>
+                    </div>
 
-                <div class="option-main">
-                  <div class="option-title">{{ estate.address }}</div>
-                  <div class="option-sub">{{ estate.state }}</div>
-                </div>
+                    <div class="option-main">
+                      <div class="option-title">{{ estate.address }}</div>
+                      <div class="option-sub">{{ estate.state }}</div>
+                    </div>
 
-                <div class="option-right">
-                  <div class="option-price">
-                    {{
-                      estate.discountedPrice
-                        | currency: 'USD' : 'symbol' : '1.0-0'
-                    }}
+                    <div class="option-right">
+                      <div class="option-price">
+                        {{
+                          estate.discountedPrice
+                            | currency: 'USD' : 'symbol' : '1.0-0'
+                        }}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </mat-option>
-          }
-        </mat-autocomplete>
-      </mat-form-field>
+                </mat-option>
+              }
+            </mat-autocomplete>
+          </mat-form-field>
 
-      <button
-        mat-raised-button
-        color="primary"
-        class="search-button"
-        (click)="searchByAddress()"
-      >
-        Search
-      </button>
+          <button
+            mat-raised-button
+            color="primary"
+            class="search-button"
+            (click)="searchByAddress()"
+          >
+            Search
+          </button>
+        </div>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Advanced Search </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="search-row">
+          <mat-form-field class="search-field" appearance="outline">
+            <mat-label>Search your dream home</mat-label>
+            <input
+              matInput
+              placeholder="Search your dream home"
+              [(ngModel)]="queryValueVector"
+            />
+          </mat-form-field>
 
-      <button
-        mat-raised-button
-        class="search-button"
-        (click)="resetDashboard()"
-      >
-        Reset filter
-      </button>
-
-      <button
-        mat-stroked-button
-        color="primary"
-        [routerLink]="['/estate/add']"
-        type="button"
-      >
-        Add Estate
-      </button>
-    </div>
+          <button
+            mat-raised-button
+            color="primary"
+            class="search-button"
+            (click)="searchByVector()"
+          >
+            Search
+          </button>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
 
     <br />
 
@@ -83,6 +100,23 @@
           <span class="label">Homes</span>
         </div>
       }
+      <div class="header-buttons">
+        <button
+          mat-stroked-button
+          class="search-button"
+          (click)="resetDashboard()"
+        >
+          Reset filter
+        </button>
+        <button
+          mat-stroked-button
+          color="primary"
+          [routerLink]="['/estate/add']"
+          type="button"
+        >
+          Add Estate
+        </button>
+      </div>
     </div>
     @if (estates.length > 0) {
       <div class="grid">

@@ -131,6 +131,42 @@ export class ApiCallsService {
     )
   }
 
+  // Run hybrid semantic + numeric search via `/estates/hybridSearch`
+  hybridSearchEstates(
+    query: string,
+    limit = 10,
+  ): Observable<{ results: any[]; count: number }> {
+    const params = new HttpParams()
+      .set('query', query)
+      .set('limit', limit.toString())
+
+    return this.http
+      .get<{ results: any[]; count: number }>(
+        `${this.apiUsed}/estates/hybridSearch`,
+        {
+          headers: { Accept: 'application/json' },
+          params,
+        },
+      )
+      .pipe(
+        // Apply the same retry/backoff logic for consistent error handling across methods
+        retry({
+          count: 3,
+          delay: (_, retryCount) => timer(Math.pow(2, retryCount) * 1000),
+        }),
+        // Normalize the hybrid search response into a predictable shape
+        map((data) => {
+          const results = Array.isArray(data?.results) ? data.results : []
+          const count =
+            typeof data?.count === 'number' ? data.count : results.length
+          return { results, count }
+        }),
+        catchError(() => {
+          throw new Error('Failed to run hybrid search on estates via API.')
+        }),
+      )
+  }
+
   // Fetch a single estate by its id from `/estates/{id}`
   getEstateById(estateId: string): Observable<any> {
     return (
@@ -162,6 +198,27 @@ export class ApiCallsService {
     )
   }
 
+  // Delete an estate by its id via the `/estates/{id}` endpoint
+  deleteEstate(estateId: string): Observable<{ message: string }> {
+    return this.http
+      .delete<{ message: string }>(
+        `${this.apiUsed}/estates/${encodeURIComponent(estateId)}`,
+        {
+          headers: { Accept: 'application/json' },
+        },
+      )
+      .pipe(
+        retry({
+          count: 3,
+          delay: (_, retryCount) => timer(Math.pow(2, retryCount) * 1000),
+        }),
+        map((data) => (data?.message ? data : { message: 'Estate deleted' })),
+        catchError(() => {
+          throw new Error('Failed to delete estate via API.')
+        }),
+      )
+  }
+
   // Update an existing estate by its id via the `/estates/{id}` endpoint
   updateEstate(estateId: string, estate: Estate): Observable<any> {
     const payload = toBackendDocument(estate)
@@ -185,6 +242,29 @@ export class ApiCallsService {
         map((data) => (data?.item ? data.item : null)),
         catchError(() => {
           throw new Error('Failed to update estate via API.')
+        }),
+      )
+  }
+
+  // Create a new estate via the `/estates` endpoint
+  createEstate(estate: Estate): Observable<any> {
+    const { _id: _ignored, ...payload } = toBackendDocument(estate)
+
+    return this.http
+      .post<{ item: any }>(`${this.apiUsed}/estates`, payload, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      })
+      .pipe(
+        retry({
+          count: 3,
+          delay: (_, retryCount) => timer(Math.pow(2, retryCount) * 1000),
+        }),
+        map((data) => (data?.item ? data.item : null)),
+        catchError(() => {
+          throw new Error('Failed to create estate via API.')
         }),
       )
   }

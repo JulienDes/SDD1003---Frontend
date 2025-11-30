@@ -20,7 +20,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
-  width: 1200px;
+  width: min(100%, 1400px);
 }
 
 .action-buttons {
@@ -44,7 +44,7 @@
   color: #0f172a;
 }
 
-.profile-card {
+.estate-card {
   border: 1px solid #e5e7eb;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
   border-radius: 18px;
@@ -226,4 +226,36 @@
 .manage-estate-header {
   display: flex;
   align-items: center;
+}
+
+.btn-red {
+  background-color: #f44336; /* rouge type Material */
+  color: #fff;
+}
+
+.btn-red:hover {
+  background-color: #d32f2f;
+}
+
+.estate-description {
+  margin-top: 16px;
+  padding: 18px 20px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+}
+
+.desc-title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.desc-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475569;
+  white-space: pre-line; /* respecte les retours à la ligne éventuels */
 }
