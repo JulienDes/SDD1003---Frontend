@@ -2,6 +2,11 @@ import { Injectable } from '@angular/core'
 import { HttpClient, HttpParams } from '@angular/common/http'
 import { catchError, map, Observable, retry, timer } from 'rxjs'
 import { Estate, toBackendDocument } from '../models/estate.model'
+import {
+  MlModel,
+  PredictPriceRequestPayload,
+  PredictResponse,
+} from '../models/Prediction.model'
 
 @Injectable({
   providedIn: 'root',
@@ -267,5 +272,46 @@ export class ApiCallsService {
           throw new Error('Failed to create estate via API.')
         }),
       )
+  }
+
+  // Predict price using the ML linear regression endpoint
+  predictEstatePrice(
+    model: MlModel,
+    payload: PredictPriceRequestPayload,
+  ): Observable<PredictResponse> {
+    // Maps each ML model type to its dedicated backend prediction endpoint
+    const endpointByModel: Record<MlModel, string> = {
+      'linear-regression': 'predict/linear-regression',
+      'random-forest': 'predict/random-forest',
+      knn: 'predict/knn',
+    }
+
+    return (
+      this.http
+        // Triggers the prediction request so the backend can run inference
+        .post<PredictResponse>(
+          `${this.apiUsed}/ml/${endpointByModel[model]}`,
+          payload,
+          {
+            // Ensures the backend interprets the request and response as JSON
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+          },
+        )
+        .pipe(
+          // Retries the request with exponential backoff to tolerate temporary API failures
+          retry({
+            count: 3,
+            delay: (_, retryCount) => timer(Math.pow(2, retryCount) * 1000),
+          }),
+
+          // Converts API errors into a controlled application-level error
+          catchError(() => {
+            throw new Error('Failed to predict price via API.')
+          }),
+        )
+    )
   }
 }

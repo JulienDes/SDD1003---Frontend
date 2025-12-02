@@ -1,0 +1,149 @@
+<section class="calculator">
+  <div class="calc-header">
+    <div>
+      <p class="eyebrow">Estimator</p>
+      <h2>Estate value calculator</h2>
+      <p class="lede">
+        Calculate a quick estimate based on sqft, bedrooms, bathrooms, type, and
+        location.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button color="primary" routerLink="/home">
+        <mat-icon>arrow_back</mat-icon>
+        Back to dashboard
+      </button>
+    </div>
+  </div>
+
+  <div class="calculator-grid">
+    <mat-card class="summary-card">
+      <div class="summary-row">
+        <div>
+          <div class="label">
+            Estimated value
+            <mat-icon
+              class="info"
+              matTooltip="Estimation calculated with a local ML model based on recent market data."
+            >
+              info
+            </mat-icon>
+          </div>
+
+          @if (!isLoading) {
+            <div class="value">
+              {{ estimatedValue | currency: 'USD' : 'symbol' : '1.0-0' }}
+            </div>
+          } @else {
+            <div class="value">Calculating...</div>
+          }
+        </div>
+        <div class="badge">Instant</div>
+      </div>
+
+      <div class="stat-line">
+        <span>Price per sqft</span>
+        <span>{{ pricePerSqft | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+      </div>
+      <div class="stat-line">
+        <span>{{ lastCaption() }}</span>
+        <span class="muted">Local model</span>
+      </div>
+
+      <p class="disclaimer">
+        This estimate is for informational purposes only and does not replace a
+        professional appraisal. It does not reflect certain additional costs
+        (taxes, notary fees, inspections, etc.).
+      </p>
+
+      <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    </mat-card>
+
+    <mat-card class="form-card">
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="calculate()">
+        <mat-form-field appearance="outline">
+          <mat-label>Square footage (sqft)</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="propertySqft"
+            placeholder="1200"
+          />
+          @if (form.get('propertySqft')?.hasError('required')) {
+            <mat-error>Square footage is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Bedrooms</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="beds"
+            placeholder="Number of bedrooms"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Bathrooms</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="baths"
+            placeholder="Number of bathrooms"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Property type</mat-label>
+          <mat-select formControlName="type">
+            @for (t of propertyTypes; track t) {
+              <mat-option [value]="t">{{ t }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>State / Region</mat-label>
+          <mat-select formControlName="state">
+            @for (state of stateOptions; track state) {
+              <mat-option [value]="state">{{ state }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Machine learning model</mat-label>
+          <mat-select formControlName="model">
+            @for (model of modelOptions; track model) {
+              <mat-option [value]="model">{{ model }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <div class="actions full-span">
+          <button mat-flat-button color="primary" type="submit">
+            <mat-icon>calculate</mat-icon>
+            Calculate
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="
+              form.reset({
+                propertySqft: 0,
+                beds: 0,
+                baths: 0,
+                type: '',
+                state: '',
+              });
+              calculate()
+            "
+          >
+            Reset
+          </button>
+        </div>
+      </form>
+    </mat-card>
+  </div>
+</section>
