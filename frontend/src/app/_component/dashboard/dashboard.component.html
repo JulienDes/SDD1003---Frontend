@@ -67,7 +67,7 @@
       </mat-expansion-panel>
       <mat-expansion-panel>
         <mat-expansion-panel-header>
-          <mat-panel-title> Advanced Search </mat-panel-title>
+          <mat-panel-title> Vector Search </mat-panel-title>
         </mat-expansion-panel-header>
         <div class="search-row">
           <mat-form-field class="search-field" appearance="outline">
@@ -101,6 +101,14 @@
         </div>
       }
       <div class="header-buttons">
+        <button
+          mat-stroked-button
+          color="primary"
+          [routerLink]="['/calculator']"
+          type="button"
+        >
+          Value calculator
+        </button>
         <button
           mat-stroked-button
           class="search-button"
